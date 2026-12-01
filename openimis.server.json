@@ -219,10 +219,6 @@
         {
             "name": "public_works_programs",
             "pip": "git+https://github.com/TASCB/openimis-be-public_works_programs_py.git@main"
-        },
-        {
-            "name": "oidc",
-            "pip": "git+https://github.com/TASCB/openimis-be-oidc_py.git@main"
         }
     ]
 }
