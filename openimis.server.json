@@ -215,10 +215,6 @@
         {
             "name": "case_management",
             "pip": "git+https://github.com/TASCB/openimis-be-case_management_py.git@tz-tst-grd"
-        },
-        {
-            "name": "public_works_programs",
-            "pip": "git+https://github.com/TASCB/openimis-be-public_works_programs_py.git@main"
         }
     ]
 }
