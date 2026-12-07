@@ -52,6 +52,28 @@ if str(os.environ.get("SURVEY_DASHBOARD_SCHEDULE", "true")).lower() not in ("0",
             "replace_existing": True,
         },
     })
+# --- Grievance escalation: daily run (TASAF) ---
+# Escalates unresolved grievances past their deadline (district -> region -> TASAF HQ) and warns handlers
+# of deadlines coming up (grievance_social_protection escalation.py). Runs at GRIEVANCE_ESCALATION_HOUR_UTC
+# (default 3, i.e. 06:00 in Dar es Salaam); only when SCHEDULER_AUTOSTART is on. Disable with
+# GRIEVANCE_ESCALATION_SCHEDULE=0 and run `manage.py escalate_grievances` from cron instead if preferred.
+if str(os.environ.get("GRIEVANCE_ESCALATION_SCHEDULE", "true")).lower() not in ("0", "false", "no", "off"):
+    try:
+        _grievance_escalation_hour = int(os.environ.get("GRIEVANCE_ESCALATION_HOUR_UTC", "3") or 3)
+    except (TypeError, ValueError):
+        _grievance_escalation_hour = 3
+    SCHEDULER_JOBS.append({
+        "method": "grievance_social_protection.tasks.escalate_overdue_grievances",
+        "args": ["cron"],
+        "kwargs": {
+            "id": "grievance_escalation_daily",
+            "hour": _grievance_escalation_hour % 24,
+            "minute": 0,
+            "max_instances": 1,
+            "coalesce": True,
+            "replace_existing": True,
+        },
+    })
 # This one is called directly with the scheduler object as first parameter. The methods can schedule things on their own
 SCHEDULER_CUSTOM = [
     {
