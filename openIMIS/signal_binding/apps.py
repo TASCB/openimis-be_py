@@ -10,6 +10,7 @@ class SignalBindingConfig(AppConfig):
     name = 'signal_binding'
 
     def ready(self):
+        from openIMIS import dedup_field_paths, export_field_paths, task_votes  # noqa: F401
         self.bind_service_signals()
 
     def bind_service_signals(self):

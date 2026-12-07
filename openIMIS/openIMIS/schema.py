@@ -7,7 +7,6 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from graphql_jwt.exceptions import JSONWebTokenError
 
-from . import dedup_field_paths, export_field_paths  # noqa: F401
 from .openimisapps import openimis_apps
 from graphene_django.debug import DjangoDebug
 
