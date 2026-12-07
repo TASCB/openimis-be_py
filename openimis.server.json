@@ -41,36 +41,8 @@
             "pip": "git+https://github.com/openimis/openimis-be-product_py.git@release/25.10"
         },
         {
-            "name": "insuree",
-            "pip": "git+https://github.com/openimis/openimis-be-insuree_py.git@release/25.10"
-        },
-        {
-            "name": "policy",
-            "pip": "git+https://github.com/openimis/openimis-be-policy_py.git@release/25.10"
-        },
-        {
-            "name": "contribution",
-            "pip": "git+https://github.com/openimis/openimis-be-contribution_py.git@release/25.10"
-        },
-        {
             "name": "payer",
             "pip": "git+https://github.com/openimis/openimis-be-payer_py.git@release/25.10"
-        },
-        {
-            "name": "payment",
-            "pip": "git+https://github.com/openimis/openimis-be-payment_py.git@b5a74e500a250549419acd0272f2242fafd259ca#egg=openimis-be-payment"
-        },
-        {
-            "name": "claim",
-            "pip": "git+https://github.com/openimis/openimis-be-claim_py.git@release/25.10"
-        },
-        {
-            "name": "claim_batch",
-            "pip": "git+https://github.com/openimis/openimis-be-claim_batch_py.git@release/25.10"
-        },
-        {
-            "name": "tools",
-            "pip": "git+https://github.com/openimis/openimis-be-tools_py.git@fix/pyminizip-mac-incompatibility"
         },
         {
             "name": "calculation",
@@ -81,56 +53,16 @@
             "pip": "git+https://github.com/openimis/openimis-be-contribution_plan_py.git@release/25.10"
         },
         {
-            "name": "policyholder",
-            "pip": "git+https://github.com/openimis/openimis-be-policyholder_py.git@release/25.10"
-        },
-        {
-            "name": "contract",
-            "pip": "git+https://github.com/openimis/openimis-be-contract_py.git@release/25.10"
-        },
-        {
             "name": "invoice",
             "pip": "git+https://github.com/openimis/openimis-be-invoice_py.git@release/25.10"
-        },
-        {
-            "name": "calcrule_contribution_legacy",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_contribution_legacy_py.git@release/25.10"
-        },
-        {
-            "name": "calcrule_third_party_payment",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_third_party_payment_py.git@release/25.10"
-        },
-        {
-            "name": "calcrule_capitation_payment",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_capitation_payment_py.git@release/25.10"
-        },
-        {
-            "name": "calcrule_commission",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_commission_py.git@release/25.10"
         },
         {
             "name": "calcrule_validations",
             "pip": "git+https://github.com/openimis/openimis-be-calcrule_validations_py.git@release/25.10"
         },
         {
-            "name": "calcrule_contribution_income_percentage",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_contribution_income_percentage_py.git@release/25.10"
-        },
-        {
-            "name": "calcrule_fees",
-            "pip": "git+https://github.com/openimis/openimis-be-calcrule_fees_py.git@release/25.10"
-        },
-        {
             "name": "calcrule_unconditional_cash_payment",
             "pip": "git+https://github.com/openimis/openimis-be-calcrule_unconditional_cash_payment_py.git@release/25.10"
-        },
-        {
-            "name": "im_export",
-            "pip": "git+https://github.com/openimis/openimis-be-im_export_py.git@release/25.10"
-        },
-        {
-            "name": "dhis2_etl",
-            "pip": "git+https://github.com/openimis/openimis-be-dhis2_etl_py.git@release/25.10"
         },
         {
             "name": "social_protection",
@@ -165,16 +97,8 @@
             "pip": "git+https://github.com/TASCB/openimis-be-muse_payment_adaptor_py.git@main"
         },
         {
-            "name": "controls",
-            "pip": "git+https://github.com/openimis/openimis-be-controls_py.git@release/25.10"
-        },
-        {
             "name": "grievance_social_protection",
             "pip": "git+https://github.com/TASCB/openimis-be-grievance_social_protection_py.git@tz-changes"
-        },
-        {
-            "name": "claim_sampling",
-            "pip": "git+https://github.com/openimis/openimis-be-claim_sampling_py.git@release/25.10"
         },
         {
             "name": "deduplication",
