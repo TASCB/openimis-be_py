@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path
 from django.views.decorators.csrf import csrf_exempt
 from .views import OpenIMISGraphQLView
+from .opensearch_auth import opensearch_auth_check
 from graphql_jwt.decorators import jwt_cookie
 
 
@@ -31,4 +32,5 @@ urlpatterns = [
         csrf_exempt(jwt_cookie(OpenIMISGraphQLView.as_view(graphiql=DEBUG))),
     ),
     url(r"^ht/", include("health_check.urls")),
+    path("%sopensearch_reports/auth_check" % SITE_ROOT(), opensearch_auth_check),
 ] + openimis_urls()
