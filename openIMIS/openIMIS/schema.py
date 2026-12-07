@@ -1,7 +1,11 @@
 import graphene
 
 from core.models import Language
+from core.schema import OpenIMISMutation
+from django.conf import settings
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
+from graphql_jwt.exceptions import JSONWebTokenError
 
 from .openimisapps import openimis_apps
 from graphene_django.debug import DjangoDebug
@@ -57,13 +61,53 @@ for app in all_apps:
         binder()
 
 
+class AuthenticationRequired(JSONWebTokenError):
+    default_message = _("unauthenticated")
+
+
+class AuthenticatedNodeField(graphene.relay.node.NodeField):
+    def get_resolver(self, parent_resolver):
+        resolve_node = super().get_resolver(parent_resolver)
+
+        def resolve(root, info, **kwargs):
+            user = getattr(getattr(info, "context", None), "user", None)
+            if user is None or not user.is_authenticated:
+                raise AuthenticationRequired()
+            return resolve_node(root, info, **kwargs)
+
+        return resolve
+
+
+def node_field(*args, **kwargs):
+    return AuthenticatedNodeField(graphene.relay.Node, *args, **kwargs)
+
+
 class Query(*queries, graphene.ObjectType):
-    debug = graphene.Field(DjangoDebug, name="_debug")
-    node = graphene.relay.Node.Field()
+    node = node_field()
+
+
+if settings.DEBUG:
+    class Query(Query):
+        debug = graphene.Field(DjangoDebug, name="_debug")
 
 
 class Mutation(*mutations, graphene.ObjectType):
     pass
+
+
+def authenticated_mutation(resolver):
+    def resolve(root, info, **kwargs):
+        user = getattr(getattr(info, "context", None), "user", None)
+        if user is None or getattr(user, "is_anonymous", True) or not getattr(user, "id", None):
+            raise AuthenticationRequired()
+        return resolver(root, info, **kwargs)
+
+    return resolve
+
+
+for mutation_field in Mutation._meta.fields.values():
+    if isinstance(mutation_field.type, type) and issubclass(mutation_field.type, OpenIMISMutation):
+        mutation_field.resolver = authenticated_mutation(mutation_field.resolver)
 
 
 class GQLUserLanguageMiddleware:
