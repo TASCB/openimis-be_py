@@ -112,6 +112,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     'core.middleware.GraphQLRateLimitMiddleware',
+    "openIMIS.login_guard.LoginIpGuardMiddleware",
     "axes.middleware.AxesMiddleware",
     "core.middleware.DefaultAxesAttributesMiddleware",
     "core.middleware.AdminLogoutMiddleware",

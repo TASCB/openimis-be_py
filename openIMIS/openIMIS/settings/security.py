@@ -1,3 +1,4 @@
+import ipaddress
 import os
 from .common import DEBUG, BASE_DIR
 from datetime import timedelta
@@ -77,10 +78,31 @@ if os.path.exists(private_key_path) and os.path.exists(public_key_path):
 
 
 # Lockout mechanism configuration
-AXES_FAILURE_LIMIT = int(os.getenv("LOGIN_LOCKOUT_FAILURE_LIMIT", 5))
-AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("LOGIN_LOCKOUT_COOLOFF_TIME", 5)))
+# LOGIN_LOCKOUT_BY: ip (upstream default), username_ip or username.
+# `or` defaults: compose passes unset variables as empty strings.
+LOGIN_LOCKOUT_BY = (os.getenv("LOGIN_LOCKOUT_BY") or "ip").strip().lower()
+if LOGIN_LOCKOUT_BY not in ("ip", "username_ip", "username"):
+    raise ValueError(f"LOGIN_LOCKOUT_BY must be ip, username_ip or username, not {LOGIN_LOCKOUT_BY!r}")
+AXES_LOCKOUT_PARAMETERS = {
+    "ip": ["ip_address"],
+    "username_ip": [["username", "ip_address"]],
+    "username": ["username"],
+}[LOGIN_LOCKOUT_BY]
+# A wrong password is recorded twice per login (core and graphql_jwt both authenticate): 10 = 5 tries.
+AXES_FAILURE_LIMIT = int(os.getenv("LOGIN_LOCKOUT_FAILURE_LIMIT") or (5 if LOGIN_LOCKOUT_BY == "ip" else 10))
+AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("LOGIN_LOCKOUT_COOLOFF_TIME") or 5))
 AXES_ENABLED = True if os.environ.get("AXES_ENABLED", "true").lower() == "true" else False
 AXES_CACHE = "default"
+AXES_USERNAME_CALLABLE = "openIMIS.login_guard.axes_username"
+AXES_CLIENT_IP_CALLABLE = "openIMIS.login_guard.client_ip"
+if LOGIN_LOCKOUT_BY != "ip":
+    AXES_LOCKOUT_CALLABLE = "openIMIS.login_guard.lockout_response"
+LOGIN_IP_FAILURE_LIMIT = int(os.getenv("LOGIN_IP_FAILURE_LIMIT") or 30)
+LOGIN_IP_WINDOW_MINUTES = int(os.getenv("LOGIN_IP_WINDOW_MINUTES") or 15)
+LOGIN_TRUSTED_NETWORKS = [
+    ipaddress.ip_network(cidr.strip(), strict=False)
+    for cidr in (os.getenv("LOGIN_TRUSTED_NETWORKS") or "").split(",") if cidr.strip()
+]
 
 RATELIMIT_CACHE = os.getenv('RATELIMIT_CACHE', 'default')
 RATELIMIT_KEY = os.getenv('RATELIMIT_KEY', 'ip')
