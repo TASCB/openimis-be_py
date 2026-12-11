@@ -9,7 +9,7 @@ show_help() {
   start            : start django
   worker           : start Celery worker
   start_asgi       : use daphne -b ASGI_IP:WSGI_PORT -p SERVER_PORT  ASGI_APPLICATION
-  start_wsgi       : use gunicorn -b WSGI_IP:WSGI_PORT -w WSGI_WORKERS WSGI_APPLICATION
+  start_wsgi       : use gunicorn -b WSGI_IP:WSGI_PORT -w WSGI_WORKERS --threads WSGI_THREADS WSGI_APPLICATION
   manage           : run django manage.py
   eval             : eval shell command
   bash             : run bash
@@ -29,6 +29,10 @@ init(){
   python manage.py seed_grievances
 }
 
+web_db_timeout(){
+  export DB_STATEMENT_TIMEOUT="${WEB_DB_STATEMENT_TIMEOUT:-}"
+}
+
 #export PYTHONPATH="/opt/app:$PYTHONPATH"
 if [ -z "$DJANGO_SETTINGS_MODULE" ]; then
   export DJANGO_SETTINGS_MODULE=openIMIS.settings
@@ -45,6 +49,7 @@ case "$1" in
   ;;
   "start" )
     echo "Starting Django..."
+    web_db_timeout
     python server.py
   ;;
   "start_asgi" )
@@ -74,7 +79,16 @@ case "$1" in
     SERVER_APPLICATION="${WSGI_APPLICATION:-$def_app}"
     SERVER_WORKERS="${WSGI_WORKERS:-4}"
 
-    gunicorn -b "$SERVER_IP:$SERVER_PORT" -w $SERVER_WORKERS "$SERVER_APPLICATION"
+    web_db_timeout
+    access_log=()
+    if [ -n "$WSGI_ACCESS_LOG" ]; then
+      access_log=(--access-logfile "$WSGI_ACCESS_LOG"
+                  --access-logformat '%({x-real-ip}i)s "%(r)s" %(s)s %(b)s %(M)sms')
+    fi
+    gunicorn -b "$SERVER_IP:$SERVER_PORT" -w "$SERVER_WORKERS" --threads "${WSGI_THREADS:-4}" \
+      --timeout "${WSGI_TIMEOUT:-120}" --graceful-timeout 30 \
+      --max-requests "${WSGI_MAX_REQUESTS:-500}" --max-requests-jitter 50 \
+      "${access_log[@]}" "$SERVER_APPLICATION"
   ;;
   "worker" )
     echo "Starting Celery with url ${CELERY_BROKER_URL} ${DB_NAME}..."

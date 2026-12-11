@@ -34,6 +34,11 @@ else:
         }
     PSQL_DATABASE_OPTIONS = {'options': '-c search_path=django,public'}
 
+if os.environ.get("DB_STATEMENT_TIMEOUT"):
+    timeout = int(os.environ["DB_STATEMENT_TIMEOUT"])
+    options = f"{PSQL_DATABASE_OPTIONS.get('options', '')} -c statement_timeout={timeout}".strip()
+    PSQL_DATABASE_OPTIONS = {**PSQL_DATABASE_OPTIONS, 'options': options}
+
 DEFAULT_ENGINE = os.environ.get("DB_ENGINE", "mssql" if DB_DEFAULT == 'mssql' else "django.db.backends.postgresql")
 DEFAULT_NAME = os.environ.get("DB_NAME", "imis")
 DEFAULT_USER = os.environ.get("DB_USER", "IMISuser")

@@ -1,3 +1,4 @@
+import os
 import socket
 from waitress import serve
 
@@ -22,6 +23,7 @@ trusted_proxy_headers = (
 
 serve_kwargs = {
     "listen": "0.0.0.0:8000",
+    "threads": int(os.environ.get("WSGI_THREADS") or 4),
 }
 
 if trusted_proxy:
